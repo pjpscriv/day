@@ -160,11 +160,11 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     const NIGHT = "linear-gradient(transparent, transparent)";
 
     if (!hasSunriseAndSunset(sunTimes)) {
-      return (isNaN(sunTimes.night.getTime())) ? DAY : NIGHT;
+      return !sunTimes.night ? DAY : NIGHT;
     }
 
-    let sunriseAngle = this.getAngle(sunTimes.sunrise as Date);
-    let sunsetAngle  = this.getAngle(sunTimes.sunset as Date);
+    let sunriseAngle = this.getAngle(sunTimes.sunrise);
+    let sunsetAngle  = this.getAngle(sunTimes.sunset);
     let dayLong = dayLongerThanNight(sunTimes);
     
     const transp = 'transparent';

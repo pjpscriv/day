@@ -13,7 +13,7 @@ export class AppComponent {
 
   public onNewSunTimes(sunTimes: SunTimesType): void {
     if (!hasSunriseAndSunset(sunTimes)) {
-      this.daylightTime$.next((isNaN(sunTimes.night.getTime())) ? '24h' : '0h');
+      this.daylightTime$.next(!sunTimes.night ? '24h' : '0h');
     } else {
       const diff = sunTimes.sunset.getTime() - sunTimes.sunrise.getTime();
       const hours = Math.floor(diff / MS_PER_HOUR);

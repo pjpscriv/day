@@ -2,24 +2,9 @@ import { MS_PER_DAY } from "../day.consts";
 import * as SunCalc from "suncalc";
 import { Place } from "./place.types";
 
-export type SunTimesType = SunCalc.GetTimesResult;
+export type SunTimesType = SunCalc.SunTimes;
 
-export const startingTime: SunTimesType = {
-  dawn: new Date(NaN),
-  dusk: new Date(NaN),
-  goldenHour: new Date(NaN),
-  goldenHourEnd: new Date(NaN),
-  nadir: new Date(NaN),
-  nauticalDawn: new Date(NaN),
-  nauticalDusk: new Date(NaN),
-  night: new Date(NaN),
-  nightEnd: new Date(NaN),
-  solarNoon: new Date(NaN),
-  sunrise: new Date(NaN),
-  sunriseEnd: new Date(NaN),
-  sunset: new Date(NaN),
-  sunsetStart: new Date(NaN),
-};
+export type SunTimesWithSunriseAndSunset = SunTimesType & { sunrise: Date, sunset: Date };
 
 export type SunTimeDisplayData = {
   time: Date | null,
@@ -39,12 +24,13 @@ export type SunTimesDisplayData = {
   nadir: SunTimeDisplayDataWithIcon
 }
 
-export function hasSunriseAndSunset(sunTimes: SunTimesType): boolean {
-  return !isNaN(sunTimes.sunrise?.getTime()) && !isNaN(sunTimes.sunset.getTime());
+// SunCalc returns null for events that don't happen on a given day (e.g. no sunset during polar day)
+export function hasSunriseAndSunset(sunTimes: SunTimesType): sunTimes is SunTimesWithSunriseAndSunset {
+  return !!sunTimes.sunrise && !!sunTimes.sunset;
 }
 
 export function dayLongerThanNight(sunTimes: SunTimesType): boolean {
-  return (sunTimes.sunset.getTime() - sunTimes.sunrise.getTime()) > (MS_PER_DAY / 2);
+  return hasSunriseAndSunset(sunTimes) && (sunTimes.sunset.getTime() - sunTimes.sunrise.getTime()) > (MS_PER_DAY / 2);
 }
 
 export function convertToPlaceTimes(sunTimes: SunTimesType, place: Place): SunTimesType {
@@ -52,9 +38,11 @@ export function convertToPlaceTimes(sunTimes: SunTimesType, place: Place): SunTi
   const msOffset = offset * 60 * 1000;
 
   let newSunTimes = { ...sunTimes };
-  for (let key in newSunTimes) {
-    let newKey = key as keyof SunTimesType;
-    newSunTimes[newKey] = new Date(newSunTimes[newKey].getTime() + msOffset);
+  for (const key in newSunTimes) {
+    const value = newSunTimes[key];
+    if (value instanceof Date) {
+      newSunTimes[key] = new Date(value.getTime() + msOffset);
+    }
   }
 
   return newSunTimes;
