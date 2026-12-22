@@ -8,6 +8,16 @@
     [style.transform]="getMinutePosition(minute)"></div>
 </div>
 
+<div class="clock__horizon-container" *ngIf="displayData$ | async as data"
+  [style.maskImage]="dayMask$ | async">
+  <div class="clock__time clock__time-sunrise"
+    *ngIf="data.sunrise.dotPosition"
+    [style.transform]="data.sunrise.dotPosition"></div>
+  <div class="clock__time clock__time-sunset"
+    *ngIf="data.sunset.dotPosition"
+    [style.transform]="data.sunset.dotPosition"></div>
+</div>
+
 <div class="clock__time-container" *ngIf="displayData$ | async as data">
   <!-- Dots -->
   <div class="clock__time clock__time-now"

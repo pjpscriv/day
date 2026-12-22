@@ -7,7 +7,8 @@ export type SunTimesWithSunriseAndSunset = SunTimesType & { sunrise: Date, sunse
 
 export type SunTimeDisplayData = {
   time: Date | null,
-  position: string
+  position: string,
+  dotPosition: string | null
 }
 
 export type SunTimeDisplayDataWithIcon = {

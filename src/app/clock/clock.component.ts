@@ -16,6 +16,8 @@ const LABEL_INDENT = () => window.innerWidth > 450 ? 25 : 30;
 const HOUR_MARK_INDENT = 6;
 const MINUTE_MARK_INDENT = 4.5;
 const NOW_DOT_INDENT = 4;
+const SUNRISE_SUNSET_INDENT = 8;
+const BAND_OVERLAP = 0.003;
 
 const MASK_FULL = 'linear-gradient(white, white)';
 const MASK_EMPTY = 'linear-gradient(transparent, transparent)';
@@ -35,6 +37,7 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
   public displayData$ = new Observable<SunTimesDisplayData>();
   public nowData$ = new Observable<TimeDisplay>();
   public bandMasks$ = new Observable<BandMask[]>();
+  public dayMask$ = new Observable<string>();
   public starRotation$ = new Observable<string>();
 
   private resize$ = new Subject();
@@ -72,10 +75,17 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
       map(([st, _]) => this.getDisplayData(st))
     );
     this.bandMasks$ = sunData$.pipe(
-      map(({ sunTimes, nadirAltitude }) => SUN_BANDS.map(band => ({
-        name: band.name,
-        mask: this.getSectorMask(sunTimes[band.start], sunTimes[band.end], nadirAltitude > band.altitude)
-      })))
+      map(({ sunTimes, nadirAltitude }) => {
+        const sector = (i: number, inset = 0) => this.getSectorMask(
+          sunTimes[SUN_BANDS[i].start], sunTimes[SUN_BANDS[i].end], nadirAltitude > SUN_BANDS[i].altitude, inset);
+        return SUN_BANDS.map((band, i) => ({
+          name: band.name,
+          mask: i <= 1 ? sector(i) : `${sector(i)}, ${sector(i - 1, BAND_OVERLAP)}`
+        }));
+      })
+    );
+    this.dayMask$ = this.bandMasks$.pipe(
+      map(bands => bands[0].mask)
     );
     this.starRotation$ = time$.pipe(
       map(date => {
@@ -143,11 +153,13 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     return {
       sunrise: {
         time: sunrise,
-        position: this.getTranslation(sunrise ? this.getRotation(sunrise) : Math.PI * 0.5, sunrise ? LABEL_INDENT() : 40, false), 
+        position: this.getTranslation(sunrise ? this.getRotation(sunrise) : Math.PI * 0.5, sunrise ? LABEL_INDENT() : 40, false),
+        dotPosition: sunrise ? this.getTranslation(this.getRotation(sunrise), SUNRISE_SUNSET_INDENT) : null
       },
       sunset: {
         time: sunset,
-        position: this.getTranslation(sunset ? this.getRotation(sunset) : Math.PI * 1.5, sunset ? LABEL_INDENT() : 40, false), 
+        position: this.getTranslation(sunset ? this.getRotation(sunset) : Math.PI * 1.5, sunset ? LABEL_INDENT() : 40, false),
+        dotPosition: sunset ? this.getTranslation(this.getRotation(sunset), SUNRISE_SUNSET_INDENT) : null
       },
       solarNoon: {
         time: solarNoon,
@@ -162,7 +174,7 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private getSectorMask(start: Date | null, end: Date | null, alwaysAbove: boolean): string {
+  private getSectorMask(start: Date | null, end: Date | null, alwaysAbove: boolean, inset = 0): string {
     if (!start || !end) {
       return alwaysAbove ? MASK_FULL : MASK_EMPTY;
     }
@@ -172,7 +184,8 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     if (span < 0) {
       span += 2 * Math.PI;
     }
-    return `conic-gradient(from ${from}rad, white ${span}rad, transparent ${span}rad)`;
+    span = Math.max(span - 2 * inset, 0);
+    return `conic-gradient(from ${from + inset}rad, white ${span}rad, transparent ${span}rad)`;
   }
 
   private getNowData(time: Date): TimeDisplay {

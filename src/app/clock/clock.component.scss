@@ -65,6 +65,16 @@ clock:host {
 
 
 // Icons
+.clock__horizon-container {
+  z-index: 7;
+  width: $radius;
+  height: $radius;
+  border-radius: $radius;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .clock__time-container {
   z-index: 10;
   display: flex;
@@ -81,6 +91,14 @@ clock:host {
 
 .clock__time-solar-noon {
   background-color: #FFF0A0;
+}
+
+.clock__time-sunrise {
+  background-color: #FFCC80;
+}
+
+.clock__time-sunset {
+  background-color: #F07D71;
 }
 
 .clock__time-nadir {
@@ -147,7 +165,7 @@ clock:host {
   background-image: radial-gradient(#82BCE6 10%, #5198C2 60%);
   width: $radius;
   height: $radius;
-  z-index: 5;
+  z-index: 6;
   border-radius: $radius;
   box-shadow: 0 0 0 4px #fff4 inset;
 
@@ -166,13 +184,29 @@ clock:host {
   width: calc($radius - 1px);
   height: calc($radius - 1px);
   border-radius: $radius;
-  z-index: 3;
-  background-image: radial-gradient(#82BCE6 10%, #5198C2 60%);
+  mask-composite: subtract;
+  opacity: 0.7;
+  box-shadow: 0 0 0 3px #fff4 inset;
+
+  @media screen and (max-width: $line-bp-2) {
+    box-shadow: 0 0 0 2px #fff4 inset;
+  }
 }
 
-.clock__civil-segment        { opacity: 0.25; }
-.clock__nautical-segment     { opacity: 0.15; }
-.clock__astronomical-segment { opacity: 0.12; }
+.clock__civil-segment {
+  z-index: 5;
+  background-color: #3F5AA6;
+}
+
+.clock__nautical-segment {
+  z-index: 4;
+  background-color: #263E80;
+}
+
+.clock__astronomical-segment {
+  z-index: 3;
+  background-image: radial-gradient(#05090F 18%, #15295A 87%);
+}
 
 .clock__night-segment,
 .clock__stars-segment {
