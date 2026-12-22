@@ -56,10 +56,12 @@
 </svg>
 
 <!-- Background -->
-<div class="clock__day-segment"
-  [style.maskImage]="gradient$ | async"
-  [style.maskComposite]="maskMode$ | async">
-</div>
+<ng-container *ngIf="bandMasks$ | async as bands">
+  <div *ngFor="let band of bands"
+    [class]="'clock__' + band.name + '-segment'"
+    [style.maskImage]="band.mask">
+  </div>
+</ng-container>
 <div class="clock__night-segment"></div>
 <canvas class="clock__stars-segment" #stars
   [style.transform]="starRotation$ | async">

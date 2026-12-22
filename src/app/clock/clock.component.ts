@@ -5,7 +5,7 @@ import { MS_PER_DAY, NUMBER_OF_HOURS } from '../day.consts';
 import { getDayMilliseconds } from '../day.helpers';
 import { selectPlace, selectTime } from '../state/day.selectors';
 import { Place } from '../types/place.types';
-import { hasSunriseAndSunset, dayLongerThanNight, SunTimesType, SunTimesDisplayData, convertToPlaceTimes } from '../types/sunTimes.types';
+import { hasSunriseAndSunset, SunTimesType, SunTimesDisplayData, convertToPlaceTimes, SUN_BANDS, BandMask } from '../types/sunTimes.types';
 import * as SunCalc from 'suncalc';
 import { TimeDisplay } from '../types/timeDisplay.types';
 
@@ -16,6 +16,9 @@ const LABEL_INDENT = () => window.innerWidth > 450 ? 25 : 30;
 const HOUR_MARK_INDENT = 6;
 const MINUTE_MARK_INDENT = 4.5;
 const NOW_DOT_INDENT = 4;
+
+const MASK_FULL = 'linear-gradient(white, white)';
+const MASK_EMPTY = 'linear-gradient(transparent, transparent)';
 
 @Component({
   selector: 'clock',
@@ -31,8 +34,7 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
 
   public displayData$ = new Observable<SunTimesDisplayData>();
   public nowData$ = new Observable<TimeDisplay>();
-  public gradient$ = new Observable<any>();
-  public maskMode$ = new Observable<string>();
+  public bandMasks$ = new Observable<BandMask[]>();
   public starRotation$ = new Observable<string>();
 
   private resize$ = new Subject();
@@ -46,12 +48,18 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     // Inputs
     const time$ = this.store.select(selectTime);
     const place$ = this.store.select(selectPlace).pipe(filter(p => !!p.name));
-    const sunTime$ = combineLatest([time$, place$]).pipe(
-      map(([time, place]: [Date, Place]) => [SunCalc.getTimes(time, place.latitude, place.longitude), place] as [SunTimesType, Place]),
-      tap(([sunTimes, _]) => this.sunTimes.emit(sunTimes)),
-      map(([sunTimes, place]: [SunTimesType, Place]) => convertToPlaceTimes(sunTimes, place)),
-      takeUntil(this.destroy$)
-    )
+    const sunData$ = combineLatest([time$, place$]).pipe(
+      map(([time, place]: [Date, Place]) => {
+        const sunTimes = SunCalc.getTimes(time, place.latitude, place.longitude);
+        const nadirAltitude = SunCalc.getPosition(sunTimes.nadir, place.latitude, place.longitude).altitude;
+        return { sunTimes, place, nadirAltitude };
+      }),
+      tap(({ sunTimes }) => this.sunTimes.emit(sunTimes)),
+      map(({ sunTimes, place, nadirAltitude }) => ({ sunTimes: convertToPlaceTimes(sunTimes, place), nadirAltitude })),
+      takeUntil(this.destroy$),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+    const sunTime$ = sunData$.pipe(map(d => d.sunTimes));
     const resize$ = this.resize$.pipe(startWith(null));
     const seconds$ = combineLatest([timer(0, 1000), place$]).pipe(
       map(([_, place]) => {
@@ -63,12 +71,11 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     this.displayData$ = combineLatest([sunTime$, resize$]).pipe(
       map(([st, _]) => this.getDisplayData(st))
     );
-    // TODO: Combine these into a single observable
-    this.gradient$ = sunTime$.pipe(
-      map(st => this.getGradient(st))
-    );
-    this.maskMode$ = sunTime$.pipe(
-      map(st => dayLongerThanNight(st) ? 'add' : 'subtract')
+    this.bandMasks$ = sunData$.pipe(
+      map(({ sunTimes, nadirAltitude }) => SUN_BANDS.map(band => ({
+        name: band.name,
+        mask: this.getSectorMask(sunTimes[band.start], sunTimes[band.end], nadirAltitude > band.altitude)
+      })))
     );
     this.starRotation$ = time$.pipe(
       map(date => {
@@ -155,22 +162,17 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private getGradient(sunTimes: SunTimesType): string {
-    const DAY = "linear-gradient(white, white)";
-    const NIGHT = "linear-gradient(transparent, transparent)";
-
-    if (!hasSunriseAndSunset(sunTimes)) {
-      return !sunTimes.night ? DAY : NIGHT;
+  private getSectorMask(start: Date | null, end: Date | null, alwaysAbove: boolean): string {
+    if (!start || !end) {
+      return alwaysAbove ? MASK_FULL : MASK_EMPTY;
     }
-
-    let sunriseAngle = this.getAngle(sunTimes.sunrise);
-    let sunsetAngle  = this.getAngle(sunTimes.sunset);
-    let dayLong = dayLongerThanNight(sunTimes);
-    
-    const transp = 'transparent';
-    const fill = "white";
-    return `linear-gradient(${sunriseAngle}rad, ${transp} 50%, ${fill} 50%),
-            linear-gradient(${sunsetAngle}rad, ${!dayLong ? transp : fill} 50%, ${!dayLong ? fill : transp} 50%)`;
+    // Conic gradients start at the top, clock rotations at the bottom
+    const from = this.getRotation(start) + Math.PI;
+    let span = this.getRotation(end) - this.getRotation(start);
+    if (span < 0) {
+      span += 2 * Math.PI;
+    }
+    return `conic-gradient(from ${from}rad, white ${span}rad, transparent ${span}rad)`;
   }
 
   private getNowData(time: Date): TimeDisplay {
@@ -240,12 +242,6 @@ export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
     const radFromHeight = (height - 120) * 0.8;
     const radius = Math.min(radFromWidth, radFromHeight) * 0.5;
     return radius
-  }
-
-  private getAngle(date: Date): number {
-    const ms = getDayMilliseconds(date);
-    const circle_percent = ms / MS_PER_DAY;
-    return (circle_percent * 2 * Math.PI) - Math.PI / 2;
   }
 
   public onResize(_: any): void {

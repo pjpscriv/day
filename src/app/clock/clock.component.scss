@@ -32,12 +32,9 @@ clock:host {
   }
 }
 
-clock:host * {
-  z-index: 10;
-}
-
 // Markings
 .clock__markings {
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -69,6 +66,7 @@ clock:host * {
 
 // Icons
 .clock__time-container {
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -125,6 +123,7 @@ clock:host * {
 
 // Local time
 .clock__local-time {
+  z-index: 10;
   font-size: 1.5vmin;
   overflow: visible;
   width: calc($radius + 16px);
@@ -144,10 +143,8 @@ clock:host * {
 
 
 // Background
-clock:host .clock__day-segment {
+.clock__day-segment {
   background-image: radial-gradient(#82BCE6 10%, #5198C2 60%);
-  z-index: 5;
-
   width: $radius;
   height: $radius;
   z-index: 5;
@@ -163,30 +160,37 @@ clock:host .clock__day-segment {
   }
 }
 
-clock:host .clock__night-segment,
-clock:host .clock__stars-segment {
+.clock__civil-segment,
+.clock__nautical-segment,
+.clock__astronomical-segment {
   width: calc($radius - 1px);
   height: calc($radius - 1px);
   border-radius: $radius;
-  z-index: 2;
+  z-index: 3;
+  background-image: radial-gradient(#82BCE6 10%, #5198C2 60%);
+}
+
+.clock__civil-segment        { opacity: 0.25; }
+.clock__nautical-segment     { opacity: 0.15; }
+.clock__astronomical-segment { opacity: 0.12; }
+
+.clock__night-segment,
+.clock__stars-segment {
+  width: calc($radius - 1px);
+  height: calc($radius - 1px);
+  border-radius: $radius;
   background-image: radial-gradient(#05090F 18%, #12233D 87%);
+  box-shadow: 0 0 0 3px #fff4 inset;
 }
 
 .clock__night-segment {
-  z-index: 2;
-  background-image: radial-gradient(#05090F 18%, #12233D 87%);
-  box-shadow: 0 0 0 3px #fff4 inset;
+  z-index: 1;
 }
 
 .clock__stars-segment {
-  z-index: 1;
-  box-shadow: 0 0 0 3px #fff4 inset;
+  z-index: 2;
 
-  @media screen and (max-width: $line-bp-1) {
-    box-shadow: 0 0 0 3px #fff4 inset;
-   }
- 
-   @media screen and (max-width: $line-bp-2) {
-     box-shadow: 0 0 0 2px #fff4 inset;
-   }
+  @media screen and (max-width: $line-bp-2) {
+    box-shadow: 0 0 0 2px #fff4 inset;
+  }
 }
