@@ -1,27 +1,45 @@
-# Day
+# Day Visualizer
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 14.0.5.
+A simple web app that shows how much of the day is daytime and how much is nighttime. Change the date and location to see how day length varies depending on where and when in the world you are.
 
-## Development server
+| Montréal in summer | Montréal in winter |
+| :---: | :---: |
+| ![Montréal on 5 July: 15h 33m of daylight](docs/summer.jpg) | ![Montréal on 25 December: 8h 42m of daylight](docs/winter.jpg) |
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+The clock face covers a full 24 hours, with solar noon and midnight marked and the day/night split at sunrise and sunset. A red dot shows the current local time at the chosen place.
 
-## Code scaffolding
+The selected place and date are kept in the URL (`?placeId=…&time=YYYY-MM-DD`), so a view can be shared by copying the link.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Code by [Peter Scriven](https://pjpscriv.co.nz), design by [Celia McAlpine](https://celiamcalpine.notion.site/portfolio).
 
-## Build
+## Built with
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- [Angular](https://angular.dev) 14, [Angular Material](https://material.angular.io) and [NgRx](https://ngrx.io)
+- [SunCalc](https://github.com/mourner/suncalc) for sunrise, sunset and other sun times
+- [Google Maps Platform](https://developers.google.com/maps) (Places API) for location search and time zones
 
-## Running unit tests
+## Running locally
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+1. Install dependencies:
 
-## Running end-to-end tests
+   ```sh
+   npm install
+   ```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+2. Create a `key.ts` file in the project root with a Google Maps Platform API key that has the Places API enabled. The file is gitignored.
 
-## Further help
+   ```ts
+   export const KEY = 'your-api-key';
+   ```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+3. Start the dev server and open <http://localhost:4200>:
+
+   ```sh
+   npm start
+   ```
+
+Run `npm run build` to make a production build in `dist/day`.
+
+## Deployment
+
+Pushing to `master` runs a [GitHub Actions workflow](.github/workflows) that builds the app, using the `GOOGLE_MAPS_PLATFORM_PROD_KEY` repository secret for `key.ts`, and deploys it to GitHub Pages.
