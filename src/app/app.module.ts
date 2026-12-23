@@ -65,7 +65,7 @@ export const MY_FORMATS = {
       firstLoadPlaceId: firstLoadPlaceIdReducer
     }),
     EffectsModule.forRoot([ DayEffects ]),
-    StoreDevtoolsModule.instrument({maxAge: 25, logOnly: environment.production})
+    StoreDevtoolsModule.instrument({maxAge: 25, logOnly: environment.production, connectInZone: true})
   ],
   providers: [
     { provide: DateAdapter, useClass: MomentDateAdapter, deps: [MAT_DATE_LOCALE] },
