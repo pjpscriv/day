@@ -4,3 +4,7 @@ html, body {
   background: linear-gradient(#040d21, #1d3975);
   overflow: hidden;
 }
+
+body.mat-typography {
+  letter-spacing: normal;
+}

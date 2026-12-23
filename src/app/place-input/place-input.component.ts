@@ -16,7 +16,7 @@ import { Place, Wellington, DefaultPlace } from '../types/place.types';
 import { SuggestedLocationsStoreType } from '../state/day.state';
 import { QueryAutocompletePrediction } from '../types/google-maps.types';
 import { mostPopulatedCities } from '../types/suggested-locations.types';
-import { MatLegacyAutocompleteTrigger as MatAutocompleteTrigger } from '@angular/material/legacy-autocomplete';
+import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { PARAM_NAMES } from '../day.consts';
 
 const TEXT_BOX_MIN_WIDTH = 145;

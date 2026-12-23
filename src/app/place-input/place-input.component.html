@@ -1,4 +1,4 @@
-<button mat-button mat-mini-fab color="primary"
+<button mat-icon-button
   class="place-input__switch-input-button"
   (click)="toggleInputType()">
   <mat-icon *ngIf="showLatLongInput">pin_drop</mat-icon>
@@ -26,6 +26,7 @@
         <mat-icon matSuffix (click)="onDropdownClick($event)">keyboard_arrow_down</mat-icon>
         <mat-autocomplete
           #auto="matAutocomplete"
+          hideSingleSelectionIndicator
           (optionSelected)="onLocationSelected($event)"
           (opened)="onDropdownOpen()"
           [displayWith]="getDescription">
@@ -60,7 +61,7 @@
 
 <div class="place-input__spacer-2"></div>
 
-<button mat-button mat-mini-fab
+<button mat-icon-button
   class="place-input__reset-button"
   (click)="reset()">
   <mat-icon>cached</mat-icon>

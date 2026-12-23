@@ -15,10 +15,11 @@ time-input:host {
     justify-self: center;
   }
 
-  button.mat-button {
-    background-color: transparent;
+  button.mat-mdc-icon-button {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
     color: $button-color;
-    box-shadow: none !important; // oof
 
     mat-icon {
       background-color: $button-background;
@@ -56,4 +57,8 @@ time-input:host {
   background-color: #1D2740CC;
   backdrop-filter: blur(10px);
   border: #FFFFFF66 solid 2px;
+}
+
+::ng-deep .mat-calendar .mat-calendar-period-button {
+  letter-spacing: normal;
 }
