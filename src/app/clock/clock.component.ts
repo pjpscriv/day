@@ -25,7 +25,8 @@ const MASK_EMPTY = 'linear-gradient(transparent, transparent)';
 @Component({
   selector: 'clock',
   templateUrl: './clock.component.html',
-  styleUrls: ['./clock.component.scss']
+  styleUrls: ['./clock.component.scss'],
+  standalone: false
 })
 export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('stars') canvasRef!: ElementRef<HTMLCanvasElement>;

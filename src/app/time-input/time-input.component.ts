@@ -13,7 +13,8 @@ export const TIMEWARP_INTERVAL = 20;
 @Component({
   selector: 'time-input',
   templateUrl: './time-input.component.html',
-  styleUrls: ['./time-input.component.scss']
+  styleUrls: ['./time-input.component.scss'],
+  standalone: false
 })
 export class TimeInputComponent implements OnInit, OnDestroy {
   @ViewChild('timeInput')

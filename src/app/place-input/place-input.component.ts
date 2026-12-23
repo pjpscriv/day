@@ -24,7 +24,8 @@ const TEXT_BOX_MIN_WIDTH = 145;
 @Component({
   selector: 'place-input',
   templateUrl: './place-input.component.html',
-  styleUrls: ['./place-input.component.scss']
+  styleUrls: ['./place-input.component.scss'],
+  standalone: false
 })
 export class PlaceInputComponent implements OnInit {
   @ViewChild('placeNameInput') nameInput!: ElementRef;
