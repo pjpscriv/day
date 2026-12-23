@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { combineLatest, filter, map, Observable, shareReplay, startWith, Subject, takeUntil, tap, timer } from 'rxjs';
 import { MS_PER_DAY, NUMBER_OF_HOURS } from '../day.consts';
@@ -26,6 +26,7 @@ const MASK_EMPTY = 'linear-gradient(transparent, transparent)';
   selector: 'clock',
   templateUrl: './clock.component.html',
   styleUrls: ['./clock.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ClockComponent implements OnInit, OnDestroy, AfterViewInit {

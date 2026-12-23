@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { combineLatest, debounceTime, delay, filter, map, merge, Observable, shareReplay, tap } from 'rxjs';
@@ -25,6 +25,7 @@ const TEXT_BOX_MIN_WIDTH = 145;
   selector: 'place-input',
   templateUrl: './place-input.component.html',
   styleUrls: ['./place-input.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PlaceInputComponent implements OnInit {

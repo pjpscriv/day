@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { bindCallback, Observable } from 'rxjs';
-import { GoogleMapsLoadedAction } from 'src/app/state/day.actions';
-import { GetDetailsObservable, GetQueryPredictionsObservable, PlaceDetailsResponse, QueryAutocompletionResponse } from 'src/app/types/google-maps.types';
+import { GoogleMapsLoadedAction } from '../../state/day.actions';
+import { GetDetailsObservable, GetQueryPredictionsObservable, PlaceDetailsResponse, QueryAutocompletionResponse } from '../../types/google-maps.types';
 
 @Injectable({
   providedIn: 'root'

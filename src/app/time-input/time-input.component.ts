@@ -1,11 +1,11 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { Store } from '@ngrx/store';
 import { MS_PER_DAY, PARAM_NAMES } from '../day.consts';
 import { UpdateTimeAction } from '../state/day.actions';
 import { selectTime } from '../state/day.selectors';
 import { Subject, filter, takeUntil, tap } from 'rxjs';
-import * as moment from 'moment';
+import moment from 'moment';
 
 export const TIMEWARP_HOLD_DELAY = 500;
 export const TIMEWARP_INTERVAL = 20;
@@ -14,6 +14,7 @@ export const TIMEWARP_INTERVAL = 20;
   selector: 'time-input',
   templateUrl: './time-input.component.html',
   styleUrls: ['./time-input.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TimeInputComponent implements OnInit, OnDestroy {

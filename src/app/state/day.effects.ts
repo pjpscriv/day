@@ -15,7 +15,7 @@ import {
 } from "./day.actions";
 import { Router } from "@angular/router";
 import { PARAM_NAMES } from "../day.consts";
-import * as moment from 'moment';
+import moment from 'moment';
 import { Place } from "../types/place.types";
 import { Store } from "@ngrx/store";
 import { selectFirstLoadPlaceId } from "./day.selectors";
